@@ -116,8 +116,8 @@ Behind this one command, the advisor makes four read-only `kubectl` calls:
 How to read the result, line by line:
 
 - **Kubernetes 1.37 on EKS** is the version, and the cluster runs on Amazon EKS.
-- **Installed add-ons: none** means no Kueue, Volcano or similar tools are installed yet. Step 5 of
-  the scenarios installs Kueue and shows the advice changing.
+- **Installed add-ons: none** means no Kueue, Volcano or similar tools are installed yet. Scenario 5, near
+  the end of the video, installs Kueue and shows the advice changing.
 - **Network topology label: network.topology/block** is the label that says which machines sit
   close together on the network. The demo setup put stand-in machines 1 and 2 in `block-a` and
   stand-in machine 3 in `block-b`. A job that spreads across machines runs faster when they share
