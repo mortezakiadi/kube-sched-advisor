@@ -222,3 +222,406 @@ How to read the result:
   second scheduler, the group that ties the 3 workers together, and the job itself.
 
 The next step runs the same job on the normal scheduler for real, to show that the warning is true.
+
+## Step 5: the same job on the normal scheduler gets stuck
+
+![Step 5 of the demo video: two workers running and one waiting](explained/step-05.png)
+
+This step runs the job from step 4 the usual way, without the advisor's plan, to show that the
+warning is true. This one does change the cluster: it creates a real job.
+
+```console
+$ kubectl apply -f demo/plain-job.yaml && sleep 15 && kubectl get pods -l job-name=plain-train -o custom-columns='POD:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName'
+```
+
+Piece by piece:
+
+- **`kubectl apply -f demo/plain-job.yaml`** creates the job described in
+  [`plain-job.yaml`](plain-job.yaml). It asks for 3 workers with 1 A10G GPU each, handled by the
+  normal scheduler. Each worker runs a container that does nothing, so no real training runs.
+- **`sleep 15`** waits 15 seconds to give the scheduler time to place the workers.
+- **`kubectl get pods -l job-name=plain-train ...`** lists the job's workers with their state and
+  the machine each one landed on.
+
+How to read the result:
+
+- Two workers are `Running`, on `gpu-node-4` and `gpu-node-5`. Those were the two free A10G GPUs.
+- The third worker is `Pending` with no machine. There is no third free A10G GPU.
+- The two running workers now hold 2 GPUs while they wait for a third worker that cannot start.
+  This is the deadlock the advisor warned about in step 4.
+
+## Step 6: delete the stuck job
+
+![Step 6 of the demo video: the stuck job is deleted](explained/step-06.png)
+
+```console
+$ kubectl delete job plain-train --wait=true
+```
+
+This removes the job and its workers. `--wait=true` waits until they are really gone. The two GPUs
+it held were wasted, because the job could never finish.
+
+Before the next step, and off screen, the demo installs the PodGroup type from the Kubernetes
+scheduler-plugins project (v0.34.7). A PodGroup is a Kubernetes object that says "these pods
+belong together". The second scheduler needs it.
+
+## Step 7: install what the advisor generated
+
+![Step 7 of the demo video: the second scheduler and the PodGroup are created](explained/step-07.png)
+
+This step applies three of the four files the advisor wrote in step 4. It changes the cluster.
+
+```console
+$ kubectl create namespace research && kubectl apply -f out/gang-train/00-priorityclass.yaml -f out/gang-train/10-scheduler.yaml -f out/gang-train/20-podgroup.yaml && kubectl rollout status -n kube-system deploy/gang-scheduler --timeout=180s
+```
+
+Piece by piece:
+
+- **`kubectl create namespace research`** creates a namespace for the advisor's jobs. A namespace
+  is a named group that keeps one team's pods apart from another's.
+- **`00-priorityclass.yaml`** creates `research-normal`, the priority the advisor's jobs run at.
+  It has the same value as the other teams' jobs, so neither can push the other off a machine.
+- **`10-scheduler.yaml`** creates the second scheduler, `gang-scheduler`. Most of the lines in the
+  output are its permissions: the "rolebinding" and "clusterrolebinding" lines give it the right
+  to read pods, PodGroups and its settings. The "configmap" holds its settings, and the
+  "deployment" runs it as 2 copies.
+- **`20-podgroup.yaml`** creates the PodGroup `gang-train`. It says the job needs at least 3
+  workers placed at once (`minMember: 3`), or none at all.
+- **`kubectl rollout status ...`** waits until the second scheduler is up and running.
+
+How to read the result: every object says `created`, and the last line says the second scheduler
+rolled out. The demo README notes that three of these permissions were missing in an earlier
+version of the advisor. This run on a real cluster is how that was found and fixed.
+
+## Step 8: submit the job, and nothing gets stuck
+
+![Step 8 of the demo video: all three workers waiting, none holding a GPU](explained/step-08.png)
+
+```console
+$ kubectl apply -f out/gang-train/30-workload.yaml && sleep 25 && kubectl get pods -n research -o custom-columns='POD:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName'
+```
+
+Piece by piece:
+
+- **`30-workload.yaml`** is the fourth file from step 4. It creates the job itself, plus a service,
+  which gives the workers a fixed address so they can find each other. The job's workers say two
+  things: use `gang-scheduler`, and belong to the PodGroup `gang-train`.
+- **`sleep 25`** waits 25 seconds, then the pods are listed.
+
+How to read the result: all three workers are `Pending` and none is on a machine. That means none
+of them holds a GPU. Only 2 A10G GPUs are free and the job needs 3, so the second scheduler starts
+nothing. Compare this with step 5, where 2 workers started and blocked 2 GPUs.
+
+## Step 9: a GPU is freed
+
+![Step 9 of the demo video: another team's job is deleted](explained/step-09.png)
+
+```console
+$ kubectl delete pod -n other-teams other-team-b
+```
+
+This removes the other team's job on `gpu-node-2`. It stands in for that team's job finishing.
+Now 3 A10G GPUs are free, which is enough for the whole job.
+
+## Step 10: the second scheduler has not noticed yet
+
+![Step 10 of the demo video: all three workers still waiting](explained/step-10.png)
+
+```console
+$ sleep 20 && kubectl get pods -n research -o custom-columns='POD:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName'
+```
+
+Twenty seconds later, all three workers are still `Pending`. The second scheduler does not retry a
+waiting group just because a GPU became free. It retries when a pod or its PodGroup is added or
+changed, or on a timer every 5 minutes. The advisor warned about this in step 4 ("Coscheduling
+does not wake up when GPUs free up").
+
+## Step 11: nudge the scheduler
+
+![Step 11 of the demo video: the PodGroup is annotated](explained/step-11.png)
+
+```console
+$ kubectl annotate podgroup -n research gang-train retry=$(date +%s) --overwrite
+```
+
+An annotation is a free-form note attached to an object. This command writes a note called
+`retry` on the PodGroup, set to the current time. The note means nothing by itself. Changing it
+counts as a change to the PodGroup, so the second scheduler tries the group again right away.
+This is the fix the advisor suggests in its full report.
+
+## Step 12: all three workers start together
+
+![Step 12 of the demo video: each worker reports its own A10G GPU](explained/step-12.png)
+
+```console
+$ kubectl wait --for=condition=complete job/gang-train -n research --timeout=300s && kubectl logs -n research -l job-name=gang-train --prefix
+```
+
+Piece by piece:
+
+- **`kubectl wait --for=condition=complete ...`** waits up to 5 minutes for the job to finish.
+- **`kubectl logs ... --prefix`** prints what each worker printed, with the worker's name in front.
+
+How to read the result: the job finished. Each worker ran `nvidia-smi -L`, which lists the GPUs a
+program can see, and each one saw one real NVIDIA A10G. The three workers started together, so
+none of them sat holding a GPU while waiting for the others.
+
+## Step 13: an ask for 4 GPUs on one machine
+
+![Step 13 of the demo video: the advisor says no machine can run the pod](explained/step-13.png)
+
+This is scenario 2. The ask is to serve a large model: 1 copy that needs 4 T4 GPUs on the same
+machine. Only the T4 machine has 4 GPUs, and another team holds 3 of them.
+
+```console
+$ python -m sched_advisor suggest --brief --name llm-t4 --image nvidia/cuda:12.4.1-base-ubuntu22.04 --command "sleep infinity" "serve a large model, 1 replica with 4 T4 GPUs, 1 cpu and 1 GiB per pod"
+```
+
+The command has the same shape as step 4. This time the command inside the pod is
+`sleep infinity`, which just keeps the pod running.
+
+How to read the result:
+
+- **Recommended** is the normal scheduler with spreading, using a Deployment, topology spread and a
+  PDB. A Deployment keeps a set number of copies of a program running. Topology spread asks the
+  scheduler to put copies in different zones where it can. A PDB (pod disruption budget) limits
+  how many copies can be taken down at once during maintenance.
+- **Why:** serving a model needs to stay up. Spreading copies out means one broken machine costs
+  only one copy. This is the opposite of training, where the advisor packs GPUs tightly.
+- **BLOCKER: No node can run even one pod.** The pod needs 4 T4 GPUs on one machine, and the T4
+  machine has only 1 free.
+- **Simulation:** the normal scheduler would place 0 of 1 pods. 1 T4 GPU is free and no T4 machine
+  is completely free.
+
+## Step 14: the T4 machine is freed
+
+![Step 14 of the demo video: the other team's job on the T4 machine is deleted](explained/step-14.png)
+
+```console
+$ kubectl delete pod -n other-teams other-team-a
+```
+
+This removes the other team's job that held 3 of the 4 T4 GPUs. It stands in for that job
+finishing. Now all 4 T4 GPUs are free.
+
+## Step 15: the same ask now fits
+
+![Step 15 of the demo video: the advisor's plan now fits](explained/step-15.png)
+
+The command is exactly the same as step 13. Only the cluster changed. The blocker is gone, and
+the simulation now places 1 of 1 pods, with 4 GPUs free on 1 completely free machine. This shows
+that the advice depends on the cluster as it is right now.
+
+## Step 16: run the plan for real
+
+![Step 16 of the demo video: the generated Deployment rolls out](explained/step-16.png)
+
+```console
+$ kubectl apply -f out/llm-t4/00-priorityclass.yaml -f out/llm-t4/30-workload.yaml && kubectl rollout status -n research deploy/llm-t4 --timeout=300s
+```
+
+This applies the two files the advisor wrote: the priority setting and the Deployment. It
+changes the cluster. The priority setting says `configured` because it already existed from
+step 7. `kubectl rollout status` waits until the copy is running. The only edits to the advisor's
+files are the image and command given in step 13.
+
+## Step 17: look inside the running pod
+
+![Step 17 of the demo video: the pod lists four T4 GPUs](explained/step-17.png)
+
+```console
+$ kubectl exec -n research deploy/llm-t4 -- nvidia-smi -L
+```
+
+`kubectl exec` runs a command inside a running pod. Here it runs `nvidia-smi -L`, which lists the
+GPUs the pod can see. It lists four real Tesla T4 GPUs, which is everything the ask needed.
+
+## Step 18: a big job that does not fit
+
+![Step 18 of the demo video: the advisor reports fragmentation and no network block with room](explained/step-18.png)
+
+This is scenario 3. It uses only the stand-in machines, so it shows the scheduling decision and no
+real GPU work. The ask is 2 machines with 8 H100 GPUs each, a fast link between them ("NVLink"),
+and all-or-nothing.
+
+```console
+$ python -m sched_advisor suggest --brief --name gang-big "2 nodes x 8 H100 GPUs per node, NVLink, all-or-nothing fine-tune, 1 cpu and 1 GiB per pod"
+```
+
+How to read the result:
+
+- **Recommended** is the second scheduler again, for the same reasons as step 4. This time the
+  workers are pinned to H100 machines.
+- **BLOCKER: No node can run even one pod.** Each worker needs 8 GPUs on one machine. Every
+  stand-in machine has only 6 free.
+- **WARNING: Enough GPUs in total, but they are fragmented.** 18 GPUs are free and the job needs
+  16, but they are spread over three machines in pieces of 6. This is called fragmentation.
+- **WARNING: The gang cannot start right now under any scoring strategy.** Neither way of ranking
+  machines helps.
+- **WARNING: No single network domain can host the whole job.** No network block has room for
+  both workers. The picture in step 3 shows this.
+- **Simulation:** the normal scheduler would place 0 of 2 pods. No block has room, 18 GPUs are
+  free, and no machine is completely free.
+
+## Step 19: the real scheduler agrees
+
+![Step 19 of the demo video: a test pod stays Pending](explained/step-19.png)
+
+This step checks the advisor against the real Kubernetes scheduler. It creates a test pod that
+asks for 8 GPUs on one machine.
+
+```console
+$ kubectl apply -f demo/probe-pod.yaml && sleep 8 && kubectl get pod train-probe && kubectl get events --field-selector involvedObject.name=train-probe,reason=FailedScheduling -o custom-columns=MESSAGE:.message --no-headers
+```
+
+Piece by piece:
+
+- **`kubectl apply -f demo/probe-pod.yaml`** creates the test pod described in
+  [`probe-pod.yaml`](probe-pod.yaml). It runs a container that does nothing.
+- **`sleep 8`** waits 8 seconds.
+- **`kubectl get pod train-probe`** shows the pod's state.
+- **`kubectl get events ...`** prints the reason the scheduler gave for not placing it. An event is
+  a short message Kubernetes records when something happens to an object.
+
+How to read the result:
+
+- The pod is `Pending`.
+- "0/8 nodes are available: 8 Insufficient nvidia.com/gpu" means none of the 8 machines has 8
+  free GPUs. This is the same verdict the advisor gave in step 18.
+- The "preemption" part says the scheduler also checked whether removing other pods would help.
+  On 3 machines there were no pods it was allowed to remove, and on the other 5 it would not help.
+  The 5 real machines have at most 4 GPUs each, so even an empty one could not hold this pod.
+
+## Step 20: two stand-in machines are freed
+
+![Step 20 of the demo video: the test pod and two other teams' jobs are deleted](explained/step-20.png)
+
+```console
+$ kubectl delete pod train-probe && kubectl delete pod -n other-teams standin-team-job-0 standin-team-job-1
+```
+
+This removes the test pod and the other teams' jobs on `standin-node-1` and `standin-node-2`.
+Both of those machines are in `block-a`, and now each has all 8 GPUs free.
+
+## Step 21: the same ask now fits inside one block
+
+![Step 21 of the demo video: the whole job fits in block-a](explained/step-21.png)
+
+The command is exactly the same as step 18. Only the cluster changed.
+
+- All the blockers and warnings are gone. Only the two notes remain.
+- **Simulation:** the normal scheduler would place 2 of 2 pods. The whole job fits in `block-a`.
+  22 H100 GPUs are free (8 + 8 + 6), and 2 machines are completely free.
+
+The picture in step 3 shows the before and after side by side.
+
+## Step 22: check the files without creating anything
+
+![Step 22 of the demo video: a server-side dry run of the generated files](explained/step-22.png)
+
+```console
+$ kubectl apply --dry-run=server -f out/gang-big/00-priorityclass.yaml -f out/gang-big/20-podgroup.yaml -f out/gang-big/30-workload.yaml
+```
+
+`--dry-run=server` sends the files to the real Kubernetes API server. The API server is the part of
+Kubernetes that accepts and checks every change. It checks each file as if it were going to
+create it, then creates nothing. Every line ends with "(server dry run)", so all the files are
+valid, including the PodGroup. The job is not run, because the stand-in machines have no real
+GPUs.
+
+## Step 23: an ask for GPUs the cluster does not have
+
+![Step 23 of the demo video: the advisor reports that no B200 machines exist](explained/step-23.png)
+
+This is scenario 4. The ask is for 2 machines with 8 B200 GPUs each. The cluster has T4, A10G and
+stand-in H100 GPUs, and no B200 at all.
+
+```console
+$ python -m sched_advisor suggest --brief --name train-b200 "train on 2 nodes with 8 B200 GPUs per node, all-or-nothing"
+```
+
+How to read the result:
+
+- **BLOCKER: No B200 nodes found.** This is the main answer. Adding more workers or waiting will
+  not help. The cluster needs B200 machines first.
+- The "Why" list has no "Pin to ..." line this time, because there is no B200 label to pin to.
+- **Simulation:** 0 of 2 pods placed. The free-GPU numbers cover every GPU machine, because none
+  of them has B200 GPUs. 25 GPUs are free: 22 on the stand-in machines and 3 A10G GPUs. The T4
+  machine is busy with the model from step 16.
+
+The advisor still writes the files, and the blockers say clearly that they would never start.
+
+Before the next step, and off screen, the demo installs Kueue v0.20.7. Kueue is an add-on that
+queues batch jobs and lets a job start only when there is room for all of it.
+
+## Step 24: Kueue is now installed
+
+![Step 24 of the demo video: the Kueue controller is running](explained/step-24.png)
+
+This is scenario 5. It shows that the advisor changes its advice when the cluster changes.
+
+```console
+$ kubectl get pods -n kueue-system && kubectl get crd clusterqueues.kueue.x-k8s.io
+```
+
+Piece by piece:
+
+- **`kubectl get pods -n kueue-system`** lists the pods in Kueue's namespace. Kueue's controller,
+  the program that does its work, is `Running`.
+- **`kubectl get crd clusterqueues.kueue.x-k8s.io`** checks for one of Kueue's object types. A CRD
+  (custom resource definition) adds a new type of object to Kubernetes. Kueue adds types such as
+  ClusterQueue.
+
+The advisor notices Kueue the same way. In step 3 it reads the list of CRDs and looks for Kueue's
+name in it.
+
+## Step 25: the advice changes to use Kueue
+
+![Step 25 of the demo video: the advisor now recommends Kueue](explained/step-25.png)
+
+The ask is the same 3-worker A10G job as step 4, plus "shared pool with other teams".
+
+```console
+$ python -m sched_advisor suggest --brief --name gang-kueue "train on 3 workers, 1 A10G GPU each, all-or-nothing, shared pool with other teams, 1 cpu and 1 GiB per pod"
+```
+
+How to read the result:
+
+- **Recommended** is Kueue plus a GPU packing profile, in place of the second scheduler from
+  step 4.
+- **Why:**
+  - Kueue keeps the job paused until there is quota for all 3 workers, then lets them all in
+    together. Quota is the amount of GPUs, CPU and memory a team is allowed to use. This gives
+    all-or-nothing behaviour, the same as the second scheduler did.
+  - Each team gets its own queue inside a shared group, called a cohort. A team can borrow quota
+    that another team is not using, and the owner can take it back when it needs it.
+  - `gpu-binpack` is a scheduler setting that fills GPU machines that are already partly used
+    before it touches empty ones. That keeps whole machines free for big jobs, and lets empty
+    machines be shut down.
+- **Findings:** only the EKS note. There is room for this job.
+- **Simulation:** the normal scheduler would place 3 of 3 pods. 3 A10G GPUs are free, on 3
+  completely free machines.
+
+## Step 26: check the Kueue files without creating anything
+
+![Step 26 of the demo video: a server-side dry run of the Kueue files](explained/step-26.png)
+
+```console
+$ kubectl apply --dry-run=server -f out/gang-kueue/20-kueue.yaml -f out/gang-kueue/30-workload.yaml
+```
+
+This is a server-side dry run, like step 22. The real API server checks the files and creates
+nothing. Kueue is really installed, so the API server knows Kueue's object types and can check
+them too.
+
+The files hold:
+
+- **`resourceflavor a10g`** describes one kind of machine for Kueue, here the A10G machines.
+- **`clusterqueue research-cq`** is the research team's quota.
+- **`localqueue research-queue`** is the queue the team submits its jobs to.
+- **`service gang-kueue`** gives the workers a fixed address so they can find each other.
+- **`job gang-kueue`** is the job itself. It starts paused, with a label that names the queue, so
+  Kueue decides when it may run.
+
+All lines end with "(server dry run)", so every file is valid. The demo checks the Kueue plan but
+does not run it.
