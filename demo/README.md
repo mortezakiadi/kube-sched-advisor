@@ -4,6 +4,7 @@
 reading a real EKS cluster, explaining why GPU jobs cannot start, and generating manifests. Most
 plans are applied for real on real GPUs. One scenario uses stand-in nodes to show a larger 8-GPU
 job. [`TRANSCRIPT.md`](TRANSCRIPT.md) holds the same commands and their real output as text.
+[`EXPLAINED.md`](EXPLAINED.md) explains the commands step by step in plain words.
 
 ## The cluster: two kinds of GPU node, each labelled on screen
 
