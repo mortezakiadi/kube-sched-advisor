@@ -163,3 +163,62 @@ between them. The labels let the demo show the advisor's decision.
 
 This summary is also what the advisor uses for its decisions. When it reads a plain-English ask,
 it gets this same summary, so its answer depends on the cluster as it is right now.
+
+## Step 4: the first plain-English ask
+
+![Step 4 of the demo video: the advisor's advice for a 3-worker training job](explained/step-04.png)
+
+This is scenario 1. The ask is a training job with 3 workers, each needing 1 A10G GPU, and the
+job only works if all 3 run at the same time. That last part is what "all-or-nothing" means.
+The advisor reads the cluster, works out what would happen, and writes the files you would need.
+It still changes nothing in the cluster.
+
+```console
+$ python -m sched_advisor suggest --brief --name gang-train --image nvidia/cuda:12.4.1-base-ubuntu22.04 --command "nvidia-smi -L" "train on 3 workers, 1 A10G GPU each, all-or-nothing, 1 cpu and 1 GiB per pod"
+```
+
+Piece by piece:
+
+- **`suggest`** asks the advisor for a plan.
+- **`--brief`** prints a short summary on screen. The full report is still written to a file.
+- **`--name gang-train`** names the job, and the folder where its files are written.
+- **`--image ...`** and **`--command "nvidia-smi -L"`** set what each worker runs. Here it is a
+  small NVIDIA image whose command just lists the GPUs it can see. That is enough to prove that a
+  worker really got a GPU, without running real training.
+- **The text in quotes** is the ask in plain English. "1 cpu and 1 GiB per pod" keeps each worker
+  small enough to fit on the small A10G machines.
+
+How to read the result:
+
+- **Recommended** is the advisor's choice: run a second scheduler called `gang-scheduler`. A
+  scheduler is the part of Kubernetes that decides which machine each pod runs on. This second one
+  can start a group of pods together, which is called gang scheduling.
+- **Why** gives the reasons:
+  - Pin the workers to A10G machines, so they never land on another GPU model.
+  - Accept the "keep out" mark (the taint) on the GPU machines. Accepting it only allows a worker
+    onto a GPU machine. The GPU request is what actually sends it there.
+  - No queueing tool such as Kueue or Volcano is installed, so the lightest way to get gang
+    scheduling is a small add-on scheduler from the Kubernetes project (the Coscheduling plugin).
+  - It runs next to the normal scheduler and leaves it untouched. On EKS you cannot change the
+    normal scheduler's settings, so this is the only way.
+- **Findings** are the problems it found:
+  - **BLOCKER: Not enough free GPUs right now.** The job needs 3 A10G GPUs and only 2 are free
+    (see the picture in step 2).
+  - **WARNING: The gang cannot start right now under any scoring strategy.** The advisor tried both
+    ways the scheduler can rank machines (spread out, or pack tightly), and neither fits all 3
+    workers. With gang scheduling, the job then simply waits and holds no GPUs.
+  - **WARNING: Partial placement would deadlock the job.** The normal scheduler places pods one at
+    a time. It would start 2 workers, which then hold 2 GPUs while they wait for a third that
+    cannot fit. A deadlock is when work is stuck waiting for something that never comes.
+  - **NOTE: Coscheduling does not wake up when GPUs free up.** The add-on scheduler retries a
+    waiting gang only when a pod or its group changes, or every 5 minutes. The demo shows this
+    later.
+  - **NOTE: EKS: default scheduler config is not editable.** This is why the advice uses a second
+    scheduler.
+- **Simulation** is the advisor's own dry run of the normal scheduler: it would place 2 of the 3
+  workers. 2 GPUs are free, on 2 completely free machines.
+- **Manifests and the full report** says where the files were written. A manifest is a file that
+  describes something for Kubernetes to create. This plan has four of them: a priority setting, the
+  second scheduler, the group that ties the 3 workers together, and the job itself.
+
+The next step runs the same job on the normal scheduler for real, to show that the warning is true.
