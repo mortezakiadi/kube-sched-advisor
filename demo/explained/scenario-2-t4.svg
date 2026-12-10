@@ -1,0 +1,30 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='400' viewBox='0 0 1000 400'><defs><marker id='a' markerWidth='10' markerHeight='10' refX='8' refY='5' orient='auto'><path d='M0,0 L10,5 L0,10 z' fill='#475569'/></marker></defs><rect width='1000' height='400' fill='white'/>
+<text x='30' y='38' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='bold' fill='#1f2937' text-anchor='start'>Scenario 2: one pod that needs all 4 T4 GPUs on one machine</text>
+<rect x='30' y='56' width='22' height='22' rx='5' fill='#E4572E'/>
+<text x='60' y='73' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>held by another team</text>
+<rect x='228.0' y='56' width='22' height='22' rx='5' fill='#3BB273'/>
+<text x='258.0' y='73' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>free</text>
+<rect x='307.6' y='56' width='22' height='22' rx='5' fill='#2563EB'/>
+<text x='337.6' y='73' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>used by the new pod</text>
+<text x='30' y='110' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' fill='#111827' text-anchor='start'>Step 13: another team holds 3 of the 4 GPUs</text>
+<rect x='30' y='122' width='260' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='42' y='146' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-1</text>
+<text x='140' y='146' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#475569' text-anchor='start'>4 x T4</text>
+<rect x='42' y='158' width='34' height='34' rx='5' fill='#E4572E'/>
+<rect x='84' y='158' width='34' height='34' rx='5' fill='#E4572E'/>
+<rect x='126' y='158' width='34' height='34' rx='5' fill='#E4572E'/>
+<rect x='168' y='158' width='34' height='34' rx='5' fill='#3BB273'/>
+<text x='42' y='218' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>other-team-a holds 3, 1 free</text>
+<text x='320' y='170' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#E4572E' text-anchor='start'>The pod cannot fit, and the advisor says so.</text>
+<text x='320' y='194' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='normal' fill='#374151' text-anchor='start'>No machine has 4 free T4 GPUs, so the pod would wait forever.</text>
+<text x='30' y='260' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' fill='#111827' text-anchor='start'>Steps 14 to 17: the other team's job finishes</text>
+<rect x='30' y='272' width='260' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='42' y='296' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-1</text>
+<text x='140' y='296' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#475569' text-anchor='start'>4 x T4</text>
+<rect x='42' y='308' width='34' height='34' rx='5' fill='#2563EB'/>
+<rect x='84' y='308' width='34' height='34' rx='5' fill='#2563EB'/>
+<rect x='126' y='308' width='34' height='34' rx='5' fill='#2563EB'/>
+<rect x='168' y='308' width='34' height='34' rx='5' fill='#2563EB'/>
+<text x='42' y='368' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#2563EB' text-anchor='start'>llm-t4 uses all 4</text>
+<text x='320' y='320' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#15803d' text-anchor='start'>The same ask now fits, and it runs for real.</text>
+<text x='320' y='344' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='normal' fill='#374151' text-anchor='start'>Inside the pod, nvidia-smi lists four real T4 GPUs.</text></svg>

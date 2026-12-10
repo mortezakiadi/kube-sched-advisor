@@ -1,0 +1,38 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='520' viewBox='0 0 1080 520'><defs><marker id='a' markerWidth='10' markerHeight='10' refX='8' refY='5' orient='auto'><path d='M0,0 L10,5 L0,10 z' fill='#475569'/></marker></defs><rect width='1080' height='520' fill='white'/>
+<text x='30' y='38' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='bold' fill='#1f2937' text-anchor='start'>Who decides what: a queue manager decides when, a scheduler decides where</text>
+<rect x='30' y='80' width='200' height='110' rx='10' fill='#f1f5f9' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='130' y='118' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' fill='#1f2937' text-anchor='middle'>A team</text>
+<text x='130' y='142' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='middle'>submits a job</text>
+<text x='130' y='164' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='middle'>with kubectl apply</text>
+<line x1='232' y1='135' x2='288' y2='135' stroke='#475569' stroke-width='2.5' marker-end='url(#a)'/>
+<rect x='292' y='80' width='300' height='110' rx='10' fill='#fdf4ff' stroke='#a855f7' stroke-width='2'/>
+<text x='442' y='108' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' fill='#7e22ce' text-anchor='middle'>Kueue (queue manager)</text>
+<text x='442' y='132' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='middle'>Decides WHEN the job may start.</text>
+<text x='442' y='154' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='middle'>It waits until the team's quota has</text>
+<text x='442' y='174' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='middle'>room for all of the job's pods.</text>
+<line x1='594' y1='135' x2='650' y2='135' stroke='#475569' stroke-width='2.5' marker-end='url(#a)'/>
+<text x='622' y='120' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#475569' text-anchor='middle'>then</text>
+<rect x='654' y='70' width='396' height='410' rx='10' fill='#eef2ff' stroke='#6366f1' stroke-width='2'/>
+<text x='852' y='98' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' fill='#4338ca' text-anchor='middle'>A scheduler decides WHERE each pod runs</text>
+<rect x='674' y='116' width='356' height='100' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='2'/>
+<text x='690' y='144' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>Normal Kubernetes scheduler</text>
+<text x='690' y='170' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Comes with EKS. Nobody installs it.</text>
+<text x='690' y='192' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Places pods one at a time.</text>
+<rect x='674' y='234' width='356' height='100' rx='10' fill='#f8fafc' stroke='#2563EB' stroke-width='2'/>
+<text x='690' y='262' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gang-scheduler</text>
+<text x='690' y='288' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Installed in step 7 from the advisor's file.</text>
+<text x='690' y='310' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Places a group of pods all at once, or none.</text>
+<rect x='674' y='352' width='356' height='100' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='2' stroke-dasharray='6 4'/>
+<text x='690' y='380' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-binpack</text>
+<text x='690' y='406' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Written by the advisor in step 25.</text>
+<text x='690' y='428' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Never installed in the demo.</text>
+<rect x='30' y='230' width='562' height='250' rx='10' fill='#fff7ed' stroke='#fdba74' stroke-width='1.5'/>
+<text x='50' y='262' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' fill='#1f2937' text-anchor='start'>In this demo</text>
+<text x='50' y='292' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Scenario 1 (steps 4 to 12): no Kueue. The gang-scheduler</text>
+<text x='50' y='315' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>gives all-or-nothing on its own.</text>
+<text x='50' y='338' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Scenario 5 (steps 24 to 26): Kueue is installed off screen.</text>
+<text x='50' y='361' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>The advisor switches to Kueue for the all-or-nothing part.</text>
+<text x='50' y='384' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>Its plan names gpu-binpack as the scheduler, but the demo</text>
+<text x='50' y='407' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>only checks those files with a dry run. It runs nothing.</text>
+<text x='50' y='430' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>A job names its scheduler. Pods that name none go to the</text>
+<text x='50' y='453' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#374151' text-anchor='start'>normal scheduler.</text></svg>

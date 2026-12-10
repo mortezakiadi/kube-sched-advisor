@@ -366,6 +366,11 @@ How to read the result: the job finished. Each worker ran `nvidia-smi -L`, which
 program can see, and each one saw one real NVIDIA A10G. The three workers started together, so
 none of them sat holding a GPU while waiting for the others.
 
+The picture below sums up scenario 1. It shows the four A10G machines at step 5, at step 8, and
+after step 12. The T4 machine is left out because this job only uses A10G GPUs.
+
+![The A10G machines with the normal scheduler, with the gang-scheduler, and after all three workers start](explained/scenario-1-gang.svg)
+
 ## Step 13: an ask for 4 GPUs on one machine
 
 ![Step 13 of the demo video: the advisor says no machine can run the pod](explained/step-13.png)
@@ -435,6 +440,10 @@ $ kubectl exec -n research deploy/llm-t4 -- nvidia-smi -L
 
 `kubectl exec` runs a command inside a running pod. Here it runs `nvidia-smi -L`, which lists the
 GPUs the pod can see. It lists four real Tesla T4 GPUs, which is everything the ask needed.
+
+The picture below sums up scenario 2.
+
+![The T4 machine before and after the other team's job finishes](explained/scenario-2-t4.svg)
 
 ## Step 18: a big job that does not fit
 
@@ -598,6 +607,13 @@ How to read the result:
   - `gpu-binpack` is a scheduler setting that fills GPU machines that are already partly used
     before it touches empty ones. That keeps whole machines free for big jobs, and lets empty
     machines be shut down.
+
+The picture below shows how Kueue and the schedulers fit together. Kueue is not a scheduler. It
+decides when a job may start, and a scheduler then decides which machine each pod runs on. The
+demo installs one extra scheduler, the gang-scheduler from step 7. The gpu-binpack scheduler in
+this plan is written to a file but never installed.
+
+![Kueue decides when a job starts, and a scheduler decides where each pod runs](explained/schedulers-and-kueue.svg)
 - **Findings:** only the EKS note. There is room for this job.
 - **Simulation:** the normal scheduler would place 3 of 3 pods. 3 A10G GPUs are free, on 3
   completely free machines.

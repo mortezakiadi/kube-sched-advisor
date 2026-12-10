@@ -1,0 +1,74 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='700' viewBox='0 0 1080 700'><defs><marker id='a' markerWidth='10' markerHeight='10' refX='8' refY='5' orient='auto'><path d='M0,0 L10,5 L0,10 z' fill='#475569'/></marker></defs><rect width='1080' height='700' fill='white'/>
+<text x='30' y='38' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='bold' fill='#1f2937' text-anchor='start'>Scenario 1: one A10G GPU per machine, and a job that needs 3 of them at once</text>
+<rect x='30' y='56' width='22' height='22' rx='5' fill='#E4572E'/>
+<text x='60' y='73' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>held by another team</text>
+<rect x='228.0' y='56' width='22' height='22' rx='5' fill='#3BB273'/>
+<text x='258.0' y='73' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>free</text>
+<rect x='307.6' y='56' width='22' height='22' rx='5' fill='#D97706'/>
+<text x='337.6' y='73' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>worker holding a GPU while it waits</text>
+<rect x='616.6' y='56' width='22' height='22' rx='5' fill='#2563EB'/>
+<text x='646.6' y='73' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>worker running</text>
+<text x='30' y='110' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' fill='#111827' text-anchor='start'>Step 5: the normal scheduler places workers one at a time</text>
+<rect x='30' y='122' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='42' y='146' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-2</text>
+<rect x='42' y='158' width='34' height='34' rx='5' fill='#E4572E'/>
+<text x='42' y='218' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>other-team-b</text>
+<rect x='220' y='122' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='232' y='146' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-3</text>
+<rect x='232' y='158' width='34' height='34' rx='5' fill='#E4572E'/>
+<text x='232' y='218' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>other-team-c</text>
+<rect x='410' y='122' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='422' y='146' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-4</text>
+<rect x='422' y='158' width='34' height='34' rx='5' fill='#D97706'/>
+<text x='422' y='218' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#D97706' text-anchor='start'>worker 1, stuck</text>
+<rect x='600' y='122' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='612' y='146' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-5</text>
+<rect x='612' y='158' width='34' height='34' rx='5' fill='#D97706'/>
+<text x='612' y='218' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#D97706' text-anchor='start'>worker 2, stuck</text>
+<rect x='800' y='122' width='250' height='112' rx='10' fill='#fefce8' stroke='#ca8a04' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='814' y='146' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' fill='#854d0e' text-anchor='start'>Waiting, not on a machine</text>
+<text x='814' y='172' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#713f12' text-anchor='start'>worker 3 cannot fit anywhere</text>
+<text x='30' y='260' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#E4572E' text-anchor='start'>Two GPUs are held by a job that can never finish. This is the deadlock from step 4.</text>
+<text x='30' y='305' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' fill='#111827' text-anchor='start'>Step 8: the gang-scheduler starts all 3 workers or none</text>
+<rect x='30' y='317' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='42' y='341' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-2</text>
+<rect x='42' y='353' width='34' height='34' rx='5' fill='#E4572E'/>
+<text x='42' y='413' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>other-team-b</text>
+<rect x='220' y='317' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='232' y='341' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-3</text>
+<rect x='232' y='353' width='34' height='34' rx='5' fill='#E4572E'/>
+<text x='232' y='413' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>other-team-c</text>
+<rect x='410' y='317' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='422' y='341' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-4</text>
+<rect x='422' y='353' width='34' height='34' rx='5' fill='#3BB273'/>
+<text x='422' y='413' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#15803d' text-anchor='start'>free</text>
+<rect x='600' y='317' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='612' y='341' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-5</text>
+<rect x='612' y='353' width='34' height='34' rx='5' fill='#3BB273'/>
+<text x='612' y='413' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#15803d' text-anchor='start'>free</text>
+<rect x='800' y='317' width='250' height='112' rx='10' fill='#fefce8' stroke='#ca8a04' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='814' y='341' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' fill='#854d0e' text-anchor='start'>Waiting, not on a machine</text>
+<text x='814' y='367' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#713f12' text-anchor='start'>workers 1, 2 and 3</text>
+<text x='814' y='389' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#713f12' text-anchor='start'>they hold no GPUs</text>
+<text x='30' y='455' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b45309' text-anchor='start'>Only 2 GPUs are free and 3 are needed, so nothing starts and nothing is wasted.</text>
+<text x='30' y='500' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' fill='#111827' text-anchor='start'>Steps 9 to 12: other-team-b finishes, the PodGroup is nudged, all 3 start</text>
+<rect x='30' y='512' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='42' y='536' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-2</text>
+<rect x='42' y='548' width='34' height='34' rx='5' fill='#2563EB'/>
+<text x='42' y='608' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#2563EB' text-anchor='start'>worker</text>
+<rect x='220' y='512' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='232' y='536' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-3</text>
+<rect x='232' y='548' width='34' height='34' rx='5' fill='#E4572E'/>
+<text x='232' y='608' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>other-team-c</text>
+<rect x='410' y='512' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='422' y='536' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-4</text>
+<rect x='422' y='548' width='34' height='34' rx='5' fill='#2563EB'/>
+<text x='422' y='608' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#2563EB' text-anchor='start'>worker</text>
+<rect x='600' y='512' width='175' height='112' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5'/>
+<text x='612' y='536' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>gpu-node-5</text>
+<rect x='612' y='548' width='34' height='34' rx='5' fill='#2563EB'/>
+<text x='612' y='608' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#2563EB' text-anchor='start'>worker</text>
+<rect x='800' y='512' width='250' height='112' rx='10' fill='#fefce8' stroke='#ca8a04' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='814' y='536' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' fill='#854d0e' text-anchor='start'>Waiting, not on a machine</text>
+<text x='814' y='562' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#713f12' text-anchor='start'>nobody is waiting</text>
+<text x='30' y='650' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#15803d' text-anchor='start'>All three workers start together, each on its own real A10G GPU.</text></svg>
