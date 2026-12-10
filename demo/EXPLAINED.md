@@ -118,10 +118,11 @@ How to read the result, line by line:
 - **Kubernetes 1.37 on EKS** is the version, and the cluster runs on Amazon EKS.
 - **Installed add-ons: none** means no Kueue, Volcano or similar tools are installed yet. Scenario 5, near
   the end of the video, installs Kueue and shows the advice changing.
-- **Network topology label: network.topology/block** is the label that says which machines sit
-  close together on the network. The demo setup put stand-in machines 1 and 2 in `block-a` and
-  stand-in machine 3 in `block-b`. A job that spreads across machines runs faster when they share
-  a block.
+- **Network topology label: network.topology/block** is the name of the label that says which
+  machines sit close together on the network. This output shows only the label's name. The block
+  names come from [`setup.sh`](setup.sh): it labels stand-in machines 1 and 2 `block-a` and
+  stand-in machine 3 `block-b`. The real GPU machines have no block label. The blocks show up
+  again in step 21, where the advisor reports that the whole job fits in `block-a`.
 - **Node pools** groups machines that have the same GPU model, the same zone and the same taints.
   A zone is one AWS data center area, such as `us-east-2a`. Each line gives the number of
   machines, GPUs per machine, free GPUs, fully free machines and free CPU.
@@ -134,6 +135,31 @@ The numbers match the picture in step 2:
   are both free, which gives 2 free A10G GPUs.
 - The real GPU machines carry the `nvidia.com/gpu` taint. That keeps ordinary pods off them, so
   only pods that ask for a GPU land there.
+
+### Why the network blocks matter
+
+![The stand-in machines grouped into network blocks, before and after two of them are freed](explained/step-03-network-blocks.svg)
+
+A training job that runs on several machines makes them swap results after every training step.
+Machines in the same block are connected by a faster link, so the job runs best when all its
+machines share one block. Kubernetes itself sees only how many GPUs each machine has. It does not
+know which machines are close together.
+
+So when an ask needs a fast link between machines (for example, it says "NVLink") and has more than
+one worker, the advisor checks the blocks itself. It works out how many workers fit in each block,
+and it warns when no single block can hold the whole job. It also warns when the default
+scheduler would spread the workers over more than one block.
+
+The picture shows this with the big job from scenario 3, which asks for 2 machines with 8 H100
+GPUs each:
+
+- **Step 18:** another team holds 2 GPUs on every stand-in machine, so no machine has 8 free and
+  no block can hold the job. The advisor says the job cannot start.
+- **Step 21:** the jobs on stand-in machines 1 and 2 have finished. Both are in `block-a`, so both
+  workers fit inside one block, and the advisor says so.
+
+In this demo the blocks are only labels on the stand-in machines, so there is no real fast link
+between them. The labels let the demo show the advisor's decision.
 
 This summary is also what the advisor uses for its decisions. When it reads a plain-English ask,
 it gets this same summary, so its answer depends on the cluster as it is right now.

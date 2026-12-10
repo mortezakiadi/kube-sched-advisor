@@ -1,0 +1,102 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='780' viewBox='0 0 1080 780'>
+<rect width='1080' height='780' fill='white'/>
+<text x='30' y='38' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='bold' fill='#1f2937' text-anchor='start'>Network blocks on the stand-in machines, and why they matter</text>
+<text x='30' y='62' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='normal' fill='#374151' text-anchor='start'>The job asks for 2 machines with 8 H100 GPUs each, all-or-nothing, with a fast link between them.</text>
+<rect x='30' y='76' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='66' y='96' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>held by another team</text>
+<rect x='240' y='76' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='276' y='96' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>free</text>
+<rect x='340' y='76' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='376' y='96' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>planned for the new job</text>
+<line x1='560' y1='90' x2='600' y2='90' stroke='#4338ca' stroke-width='5'/>
+<text x='610' y='96' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>fast link inside a block</text>
+<line x1='800' y1='90' x2='840' y2='90' stroke='#9ca3af' stroke-width='3' stroke-dasharray='4 3'/>
+<text x='850' y='96' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>slower link between blocks</text>
+<text x='30' y='140' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' fill='#111827' text-anchor='start'>Step 18: another team holds 2 GPUs on every machine</text>
+<rect x='30' y='152' width='670' height='150' rx='14' fill='#eef2ff' stroke='#6366f1' stroke-width='2'/>
+<text x='44' y='176' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#4338ca' text-anchor='start'>block-a</text>
+<rect x='720' y='152' width='340' height='150' rx='14' fill='#eef2ff' stroke='#6366f1' stroke-width='2'/>
+<text x='734' y='176' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#4338ca' text-anchor='start'>block-b</text>
+<rect x='45' y='186' width='310' height='104' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='57' y='208' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>standin-node-1</text>
+<rect x='57' y='220' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='91' y='220' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='125' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='159' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='193' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='227' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='261' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='295' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='57' y='276' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>standin-team-job-0 holds 2, 6 free</text>
+<rect x='375' y='186' width='310' height='104' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='387' y='208' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>standin-node-2</text>
+<rect x='387' y='220' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='421' y='220' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='455' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='489' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='523' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='557' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='591' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='625' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='387' y='276' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>standin-team-job-1 holds 2, 6 free</text>
+<rect x='735' y='186' width='310' height='104' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='747' y='208' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>standin-node-3</text>
+<rect x='747' y='220' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='781' y='220' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='815' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='849' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='883' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='917' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='951' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='985' y='220' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='747' y='276' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>standin-team-job-2 holds 2, 6 free</text>
+<line x1='355' y1='238' x2='375' y2='238' stroke='#4338ca' stroke-width='5'/>
+<line x1='700' y1='238' x2='720' y2='238' stroke='#9ca3af' stroke-width='3' stroke-dasharray='4 3'/>
+<text x='30' y='330' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#E4572E' text-anchor='start'>No machine has 8 free, so no block can hold the job. The advisor says the job cannot start.</text>
+<text x='30' y='400' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' fill='#111827' text-anchor='start'>Step 21: the other teams' jobs on standin-node-1 and standin-node-2 have finished</text>
+<rect x='30' y='412' width='670' height='150' rx='14' fill='#eef2ff' stroke='#6366f1' stroke-width='2'/>
+<text x='44' y='436' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#4338ca' text-anchor='start'>block-a</text>
+<rect x='720' y='412' width='340' height='150' rx='14' fill='#eef2ff' stroke='#6366f1' stroke-width='2'/>
+<text x='734' y='436' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#4338ca' text-anchor='start'>block-b</text>
+<rect x='45' y='446' width='310' height='104' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='57' y='468' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>standin-node-1</text>
+<rect x='57' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='91' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='125' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='159' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='193' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='227' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='261' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='295' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='57' y='536' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#2563EB' text-anchor='start'>planned: worker 1 gets all 8</text>
+<rect x='375' y='446' width='310' height='104' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='387' y='468' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>standin-node-2</text>
+<rect x='387' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='421' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='455' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='489' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='523' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='557' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='591' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='625' y='480' width='28' height='28' rx='5' fill='#2563EB' fill-opacity='0.35' stroke='#2563EB' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='387' y='536' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#2563EB' text-anchor='start'>planned: worker 2 gets all 8</text>
+<rect x='735' y='446' width='310' height='104' rx='10' fill='#f8fafc' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='747' y='468' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#1f2937' text-anchor='start'>standin-node-3</text>
+<rect x='747' y='480' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='781' y='480' width='28' height='28' rx='5' fill='#E4572E' fill-opacity='0.35' stroke='#E4572E' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='815' y='480' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='849' y='480' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='883' y='480' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='917' y='480' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='951' y='480' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<rect x='985' y='480' width='28' height='28' rx='5' fill='#3BB273' fill-opacity='0.35' stroke='#3BB273' stroke-width='2' stroke-dasharray='4 3'/>
+<text x='747' y='536' font-family='Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' fill='#E4572E' text-anchor='start'>standin-team-job-2 holds 2, 6 free</text>
+<line x1='355' y1='498' x2='375' y2='498' stroke='#4338ca' stroke-width='5'/>
+<line x1='700' y1='498' x2='720' y2='498' stroke='#9ca3af' stroke-width='3' stroke-dasharray='4 3'/>
+<text x='30' y='590' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#15803d' text-anchor='start'>Both workers fit inside block-a. The advisor reports that the whole job fits in one block.</text>
+<rect x='30' y='650' width='1030' height='112' rx='10' fill='#fff7ed' stroke='#fdba74'/>
+<text x='50' y='678' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' fill='#1f2937' text-anchor='start'>Why the block matters</text>
+<text x='50' y='702' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>The two workers swap results after every training step. Inside one block that traffic uses the fast link.</text>
+<text x='50' y='724' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#1f2937' text-anchor='start'>Kubernetes sees only GPU counts and does not know the network layout, so the advisor checks the blocks itself.</text>
+<text x='50' y='746' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' fill='#6b7280' text-anchor='start'>In this demo the blocks are only labels on the stand-in machines. There is no real fast link between them.</text>
+</svg>
