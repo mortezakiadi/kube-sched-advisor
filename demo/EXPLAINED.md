@@ -72,6 +72,12 @@ What each column shows:
 - **GPUS-HELD** is how many GPUs the pod asked for. Kubernetes reserves that many GPUs for it, so no
   other pod can use them while it runs.
 
+The picture below puts steps 1 and 2 together. Each square is one GPU. Red squares are held by
+another team, and green squares are free. Dashed squares are stand-in GPUs, which the machine
+reports but does not have.
+
+![Every GPU in the cluster, which team holds it, and which are free](explained/step-02-gpu-map.svg)
+
 How to read the result:
 
 - On the T4 machine (`gpu-node-1`), another team holds 3 of the 4 GPUs. Only 1 T4 GPU is free.
