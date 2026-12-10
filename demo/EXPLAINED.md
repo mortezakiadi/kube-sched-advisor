@@ -44,3 +44,43 @@ How to read the result:
 
 The demo runs this command so viewers can see the cluster. The advisor does not run this exact
 command. It reads the same machine information through its own read-only `kubectl` calls.
+
+## Step 2: the GPUs other teams are already using
+
+![Step 2 of the demo video: a table of the other teams' jobs and the GPUs they hold](explained/step-02.png)
+
+The command lists the jobs that other teams are running, and shows how many GPUs each one holds.
+It only reads information and changes nothing.
+
+```console
+$ kubectl get pods -n other-teams -o custom-columns='POD:.metadata.name,NODE:.spec.nodeName,GPUS-HELD:.spec.containers[0].resources.requests.nvidia\.com/gpu'
+```
+
+Piece by piece:
+
+- **`kubectl get pods`** asks Kubernetes for its pods. A pod is one running copy of a program,
+  placed on one machine.
+- **`-n other-teams`** looks only inside the `other-teams` namespace. A namespace is a named group
+  that keeps one team's pods apart from another's. [`setup.sh`](setup.sh) created this one for the
+  demo.
+- **`-o custom-columns=...`** prints a table with three chosen columns, the same way as in step 1.
+
+What each column shows:
+
+- **POD** is the pod's name.
+- **NODE** is the machine the pod is running on.
+- **GPUS-HELD** is how many GPUs the pod asked for. Kubernetes reserves that many GPUs for it, so no
+  other pod can use them while it runs.
+
+How to read the result:
+
+- On the T4 machine (`gpu-node-1`), another team holds 3 of the 4 GPUs. Only 1 T4 GPU is free.
+- Two of the four A10G machines (`gpu-node-2` and `gpu-node-3`) are fully used. The other two
+  (`gpu-node-4` and `gpu-node-5`) each have their one A10G free.
+- Each stand-in machine has 2 of its 8 GPUs held. That leaves 6 free on each, 18 in total, but no
+  single machine has 8 free. The demo uses this later to show fragmentation: plenty of free GPUs
+  in total, spread too thinly for a job that needs 8 on one machine.
+
+These pods run a container that does nothing (`pause`). They exist only to hold GPUs, so the
+cluster looks like a busy shared cluster. They have the same priority as the advisor's normal
+workloads, so the advisor's jobs never push them off their machines.
