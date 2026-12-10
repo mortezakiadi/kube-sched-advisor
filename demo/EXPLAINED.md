@@ -90,3 +90,50 @@ How to read the result:
 These pods run a container that does nothing (`pause`). They exist only to hold GPUs, so the
 cluster looks like a busy shared cluster. They have the same priority as the advisor's normal
 workloads, so the advisor's jobs never push them off their machines.
+
+## Step 3: what the advisor sees
+
+![Step 3 of the demo video: the advisor's summary of the live cluster](explained/step-03.png)
+
+This is the first command that runs the advisor itself. It reads the live cluster and prints a
+short summary of what it found. It only reads information and changes nothing.
+
+```console
+$ python -m sched_advisor status
+```
+
+Behind this one command, the advisor makes four read-only `kubectl` calls:
+
+- It reads every machine: its CPU, memory and GPUs, its labels, and its taints. A taint is a
+  "keep out" mark on a machine. Only pods that say they accept the mark can run there.
+- It reads every running pod and adds up what each one asked for. That tells it how much of each
+  machine is already taken.
+- It reads which extensions are installed, to see whether tools such as Kueue or Volcano are
+  there. Kueue and Volcano are add-ons that queue batch jobs and start a group of pods together.
+- It reads the Kubernetes version, and from that it can tell whether the cluster runs on Amazon
+  EKS or Google GKE.
+
+How to read the result, line by line:
+
+- **Kubernetes 1.37 on EKS** is the version, and the cluster runs on Amazon EKS.
+- **Installed add-ons: none** means no Kueue, Volcano or similar tools are installed yet. Step 5 of
+  the scenarios installs Kueue and shows the advice changing.
+- **Network topology label: network.topology/block** is the label that says which machines sit
+  close together on the network. The demo setup put stand-in machines 1 and 2 in `block-a` and
+  stand-in machine 3 in `block-b`. A job that spreads across machines runs faster when they share
+  a block.
+- **Node pools** groups machines that have the same GPU model, the same zone and the same taints.
+  A zone is one AWS data center area, such as `us-east-2a`. Each line gives the number of
+  machines, GPUs per machine, free GPUs, fully free machines and free CPU.
+
+The numbers match the picture in step 2:
+
+- **H100 (stand-in)**: three pools, one machine each. Each has 6 of 8 GPUs free and no taint.
+- **T4**: one machine with 1 of 4 GPUs free.
+- **A10G**: the machines in `us-east-2a` and `us-east-2c` are fully used. The two in `us-east-2b`
+  are both free, which gives 2 free A10G GPUs.
+- The real GPU machines carry the `nvidia.com/gpu` taint. That keeps ordinary pods off them, so
+  only pods that ask for a GPU land there.
+
+This summary is also what the advisor uses for its decisions. When it reads a plain-English ask,
+it gets this same summary, so its answer depends on the cluster as it is right now.
